@@ -1,0 +1,9 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:developer.nvidia.com)",
+      "Bash(npm run build:*)"
+    ]
+  }
+}
