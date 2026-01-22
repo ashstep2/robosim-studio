@@ -62,11 +62,23 @@ export default function Home() {
     setError(null);
   }, []);
 
-  const handleGenerationComplete = useCallback(async () => {
+  const handleGenerationComplete = useCallback(async (worldId: string) => {
     setActiveOperationId(null);
-    await new Promise(resolve => setTimeout(resolve, 1000));
-    await loadWorlds();
-    setTimeout(() => loadWorlds(), 3000);
+
+    // Auto-open the newly generated world in the viewer
+    try {
+      const response = await fetch(`/api/worlds/${worldId}`);
+      const data = await response.json();
+      if (response.ok && data.world) {
+        setSelectedWorld(data.world);
+      }
+    } catch {
+      // If fetching the new world fails, just refresh the gallery
+    }
+
+    // Refresh gallery in the background (thumbnail may take time to propagate)
+    loadWorlds();
+    setTimeout(() => loadWorlds(), 5000);
   }, [loadWorlds]);
 
   const handleError = useCallback((errorMessage: string) => {
@@ -106,55 +118,58 @@ export default function Home() {
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
-        {/* Header with Value Prop */}
-        <header className="flex-shrink-0 px-6 pt-6 pb-4">
-          {/* Title & Value Prop */}
-          <div className="text-center mb-6">
-            <h1 className="text-2xl font-bold text-white mb-2">
-              Robotics Simulation Environments
-            </h1>
-            <p className="text-neutral-400 text-sm">
-              Generate photorealistic 3D environments for robot training in minutes. Export physics-ready meshes.
-            </p>
-          </div>
+        {/* Scrollable content area (header + grid scroll together, footer stays pinned) */}
+        <div className="flex-1 overflow-y-auto hide-scrollbar">
+          {/* Header with Value Prop */}
+          <header className="px-6 pt-6 pb-4">
+            {/* Title & Value Prop */}
+            <div className="text-center mb-6">
+              <h1 className="text-2xl font-bold text-white mb-2">
+                Robotics Simulation Environments
+              </h1>
+              <p className="text-neutral-400 text-sm">
+                Generate photorealistic 3D environments for robot training in minutes. Export physics-ready meshes.
+              </p>
+            </div>
 
-          {/* Generation Form */}
-          <GenerationForm
-            onGenerationStart={handleGenerationStart}
-            onGenerationComplete={handleGenerationComplete}
-            onError={handleError}
-            disabled={!!activeOperationId}
-          />
+            {/* Generation Form */}
+            <GenerationForm
+              onGenerationStart={handleGenerationStart}
+              onGenerationComplete={handleGenerationComplete}
+              onError={handleError}
+              disabled={!!activeOperationId}
+            />
 
-          {/* Robotics Context - Expandable Info */}
-          <div className="max-w-2xl mx-auto mt-3">
-            <RoboticsContext />
-          </div>
-        </header>
+            {/* Robotics Context - Expandable Info */}
+            <div className="max-w-2xl mx-auto mt-3">
+              <RoboticsContext />
+            </div>
+          </header>
 
-        {/* Error Toast */}
-        {error && (
-          <div className="mx-6 mb-3 px-4 py-3 bg-red-500/10 rounded-lg flex items-center gap-3">
-            <svg className="w-5 h-5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-            </svg>
-            <span className="text-red-400 text-sm flex-1">{error}</span>
-            <button onClick={() => setError(null)} className="text-red-400 hover:text-red-300 p-1">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          {/* Error Toast */}
+          {error && (
+            <div className="mx-6 mb-3 px-4 py-3 bg-red-500/10 rounded-lg flex items-center gap-3">
+              <svg className="w-5 h-5 text-red-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
               </svg>
-            </button>
-          </div>
-        )}
+              <span className="text-red-400 text-sm flex-1">{error}</span>
+              <button onClick={() => setError(null)} className="text-red-400 hover:text-red-300 p-1">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          )}
 
-        {/* Worlds Grid */}
-        <div className="flex-1 overflow-y-auto hide-scrollbar px-6 pb-4">
-          <WorldsList
-            worlds={worlds}
-            selectedWorldId={selectedWorld?.world_id || null}
-            onSelectWorld={handleSelectWorld}
-            isLoading={isLoadingWorlds}
-          />
+          {/* Worlds Grid */}
+          <div className="px-6 pb-4">
+            <WorldsList
+              worlds={worlds}
+              selectedWorldId={selectedWorld?.world_id || null}
+              onSelectWorld={handleSelectWorld}
+              isLoading={isLoadingWorlds}
+            />
+          </div>
         </div>
 
         {/* Footer */}

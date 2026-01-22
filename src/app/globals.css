@@ -75,6 +75,8 @@ canvas {
 .masonry-grid {
   column-count: 5;
   column-gap: 8px;
+  max-width: 1200px;
+  margin: 0 auto;
 }
 
 .masonry-item {
