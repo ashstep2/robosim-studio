@@ -39,7 +39,14 @@ export default function Home() {
         throw new Error(data.error || "Failed to load worlds");
       }
 
-      setWorlds(data.worlds || []);
+      const apiWorlds: World[] = data.worlds || [];
+
+      // Preserve any optimistically-added worlds not yet in the API response
+      setWorlds(prev => {
+        const apiIds = new Set(apiWorlds.map(w => w.world_id));
+        const optimistic = prev.filter(w => !apiIds.has(w.world_id));
+        return [...optimistic, ...apiWorlds];
+      });
     } catch (err) {
       console.error("Error loading worlds:", err);
       if (err instanceof Error && !err.message.includes("WLT_API_KEY")) {
@@ -51,7 +58,38 @@ export default function Home() {
   }, []);
 
   useEffect(() => {
-    loadWorlds();
+    loadWorlds().then(() => {
+      // Fetch any recently-generated worlds that the list API may not have indexed yet
+      try {
+        const stored: string[] = JSON.parse(localStorage.getItem('recentWorldIds') || '[]');
+        if (stored.length === 0) return;
+
+        Promise.all(
+          stored.map(id =>
+            fetch(`/api/worlds/${id}`)
+              .then(r => r.json())
+              .then(d => ({ id, world: d.world as World | undefined }))
+              .catch(() => ({ id, world: null }))
+          )
+        ).then(results => {
+          const recentWorlds = results
+            .filter((r): r is { id: string; world: World } => r.world != null)
+            .map(r => r.world);
+
+          if (recentWorlds.length > 0) {
+            setWorlds(prev => {
+              const existingIds = new Set(prev.map(w => w.world_id));
+              const missing = recentWorlds.filter(w => !existingIds.has(w.world_id));
+              return [...missing, ...prev];
+            });
+          }
+
+          // Remove IDs that failed to fetch (deleted or invalid)
+          const validIds = results.filter(r => r.world != null).map(r => r.id);
+          localStorage.setItem('recentWorldIds', JSON.stringify(validIds));
+        });
+      } catch {}
+    });
   }, [loadWorlds]);
 
   const handleGenerationStart = useCallback((operationId: string) => {
@@ -61,6 +99,15 @@ export default function Home() {
 
   const handleGenerationComplete = useCallback(async (worldId: string) => {
     setActiveOperationId(null);
+
+    // Persist the new world ID so it survives page refreshes
+    try {
+      const stored = JSON.parse(localStorage.getItem('recentWorldIds') || '[]');
+      if (!stored.includes(worldId)) {
+        stored.unshift(worldId);
+        localStorage.setItem('recentWorldIds', JSON.stringify(stored.slice(0, 10)));
+      }
+    } catch {}
 
     // Auto-open the newly generated world in the viewer
     try {
@@ -77,9 +124,10 @@ export default function Home() {
       // If fetching the new world fails, just refresh the gallery
     }
 
-    // Refresh gallery in the background (thumbnail may take time to propagate)
-    loadWorlds();
+    // Delay gallery refresh to avoid overwriting the optimistic update above.
+    // The API list endpoint may not have indexed the new world yet.
     setTimeout(() => loadWorlds(), 5000);
+    setTimeout(() => loadWorlds(), 15000);
   }, [loadWorlds]);
 
   const handleError = useCallback((errorMessage: string) => {
