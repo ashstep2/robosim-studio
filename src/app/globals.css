@@ -37,6 +37,15 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Smooth scrolling */
+html {
+  scroll-behavior: smooth;
+}
+
+.smooth-scroll {
+  scroll-behavior: smooth;
+}
+
 /* Hide scrollbar but allow scroll */
 .hide-scrollbar {
   -ms-overflow-style: none;

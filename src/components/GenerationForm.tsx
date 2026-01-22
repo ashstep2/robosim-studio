@@ -210,27 +210,20 @@ export function GenerationForm({
       <form onSubmit={handleSubmit} className="space-y-3">
         {/* Template Pills & Prompt Tips - First so users know what to click */}
         {!isGenerating && (
-          <div className="flex items-center justify-between gap-3">
-            <div className="relative flex-1 min-w-0">
-              <div className="flex items-center gap-2 overflow-x-auto hide-scrollbar pr-6">
-                <span className="text-neutral-400 text-xs font-semibold whitespace-nowrap">Quick start:</span>
-                {ROBOTICS_TEMPLATES.map((template) => (
-                  <button
-                    key={template.name}
-                    type="button"
-                    onClick={() => handleTemplateClick(template.prompt)}
-                    disabled={isGenerating || disabled}
-                    className="px-3 py-1.5 text-xs bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
-                  >
-                    {template.name}
-                  </button>
-                ))}
-              </div>
-              <div className="absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-black to-transparent pointer-events-none" />
-            </div>
-            <div className="flex-shrink-0">
-              <PromptTips />
-            </div>
+          <div className="flex items-center justify-center gap-2">
+            <span className="text-neutral-400 text-xs font-semibold whitespace-nowrap">Quick start:</span>
+            {ROBOTICS_TEMPLATES.map((template) => (
+              <button
+                key={template.name}
+                type="button"
+                onClick={() => handleTemplateClick(template.prompt)}
+                disabled={isGenerating || disabled}
+                className="px-3 py-1.5 text-xs bg-neutral-900 hover:bg-neutral-800 text-neutral-400 hover:text-white rounded-full transition-colors disabled:opacity-50 disabled:cursor-not-allowed whitespace-nowrap"
+              >
+                {template.name}
+              </button>
+            ))}
+            <PromptTips />
           </div>
         )}
 

@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { NextRequest } from "next/server";
 import { getWorld } from "@/lib/world-api";
 import { successResponse, handleApiError } from "@/lib/api-utils";

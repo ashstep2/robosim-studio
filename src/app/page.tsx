@@ -39,10 +39,7 @@ export default function Home() {
         throw new Error(data.error || "Failed to load worlds");
       }
 
-      const worldsWithAssets = (data.worlds || []).filter(
-        (w: World) => w.assets?.thumbnail_url
-      );
-      setWorlds(worldsWithAssets);
+      setWorlds(data.worlds || []);
     } catch (err) {
       console.error("Error loading worlds:", err);
       if (err instanceof Error && !err.message.includes("WLT_API_KEY")) {
@@ -71,6 +68,10 @@ export default function Home() {
       const data = await response.json();
       if (response.ok && data.world) {
         setSelectedWorld(data.world);
+        // Add to gallery immediately so it's visible when viewer is closed
+        setWorlds(prev =>
+          prev.some(w => w.world_id === worldId) ? prev : [data.world, ...prev]
+        );
       }
     } catch {
       // If fetching the new world fails, just refresh the gallery
@@ -119,7 +120,7 @@ export default function Home() {
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden">
         {/* Scrollable content area (header + grid scroll together, footer stays pinned) */}
-        <div className="flex-1 overflow-y-auto hide-scrollbar">
+        <div className="flex-1 overflow-y-auto hide-scrollbar smooth-scroll">
           {/* Header with Value Prop */}
           <header className="px-6 pt-6 pb-4">
             {/* Title & Value Prop */}
