@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import * as THREE from "three";
 import { World, SplatResolution } from "@/lib/types";
+import { proxyCdnUrl } from "@/lib/url-utils";
 
 interface SplatMeshType extends THREE.Object3D {
   dispose: () => void;
@@ -148,7 +149,7 @@ export function WorldViewer({ world, onClose }: WorldViewerProps) {
 
   useEffect(() => {
     if (!world || !isReady) return;
-    const url = world.assets?.splats?.spz_urls?.[resolution];
+    const url = proxyCdnUrl(world.assets?.splats?.spz_urls?.[resolution]);
     if (url) loadSplat(url);
   }, [world, resolution, isReady, loadSplat]);
 
@@ -211,12 +212,14 @@ export function WorldViewer({ world, onClose }: WorldViewerProps) {
         <canvas ref={canvasRef} className="w-full h-full block" />
       </div>
 
-      {/* Loading overlay */}
-      {isLoading && (
+      {/* Loading overlay - show during initialization or splat loading */}
+      {(!isReady || isLoading) && !error && (
         <div className="absolute inset-0 flex items-center justify-center bg-black/60 pointer-events-none">
           <div className="text-center">
             <div className="w-10 h-10 border-2 border-white/20 border-t-white rounded-full animate-spin mb-3 mx-auto" />
-            <p className="text-white/80 text-sm">Loading environment...</p>
+            <p className="text-white/80 text-sm">
+              {!isReady ? "Initializing 3D viewer..." : "Loading environment..."}
+            </p>
           </div>
         </div>
       )}
@@ -234,7 +237,7 @@ export function WorldViewer({ world, onClose }: WorldViewerProps) {
             <div className="flex gap-3 justify-center">
               <button
                 onClick={() => {
-                  const url = world.assets?.splats?.spz_urls?.[resolution];
+                  const url = proxyCdnUrl(world.assets?.splats?.spz_urls?.[resolution]);
                   if (url) loadSplat(url);
                 }}
                 className="px-4 py-2 bg-white text-black text-sm rounded-xl transition-colors hover:bg-neutral-200"

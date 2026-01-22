@@ -166,7 +166,7 @@ export default function Home() {
             <div className="flex items-center justify-center gap-2 text-xs text-neutral-600">
               <span>Built by <span className="text-neutral-400">Ashka Stephen</span></span>
               <span className="text-neutral-700">·</span>
-              <a href="https://github.com/ashstep2" target="_blank" rel="noopener noreferrer" className="hover:text-neutral-400 transition-colors">GitHub</a>
+              <a href="https://github.com/ashstep2/robosim-studio" target="_blank" rel="noopener noreferrer" className="hover:text-neutral-400 transition-colors">GitHub</a>
               <span className="text-neutral-700">·</span>
               <a href="https://www.linkedin.com/in/ashka-stephen/" target="_blank" rel="noopener noreferrer" className="hover:text-neutral-400 transition-colors">LinkedIn</a>
             </div>

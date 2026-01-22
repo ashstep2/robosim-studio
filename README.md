@@ -4,7 +4,7 @@
 
 Built on the **World Labs Marble API** — shipped on launch day (January 21, 2025).
 
-**[Live Demo](https://robosim-studio.vercel.app)** · **[Product Strategy](./PRODUCT_STRATEGY.md)**
+**[Live Demo](https://robosim-studio.vercel.app/)** · **[Product Strategy](./PRODUCT_STRATEGY.md)**
 
 ![RoboSim Studio Screenshot](docs/screenshot.png)
 
@@ -201,7 +201,8 @@ robosim-studio/
 
 ```bash
 # Clone the repo
-git clone https://github.com/ashkastephen/robosim-studio.git
+git clone https://github.com/ashstep2/robosim-studio.git
+
 cd robosim-studio
 
 # Install dependencies

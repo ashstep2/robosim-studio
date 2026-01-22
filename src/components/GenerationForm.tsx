@@ -19,6 +19,40 @@ const ROBOTICS_TEMPLATES = [
   { name: "Garage", prompt: "Multi-level parking garage with concrete pillars, parking space markings, fluorescent lights, ramps, parked vehicles, exit signs" },
 ];
 
+/**
+ * Format API status to user-friendly text
+ * Converts "IN_PROGRESS" -> "In Progress", "GENERATING_SPLAT" -> "Generating Splat", etc.
+ */
+function formatStatus(status: string): string {
+  if (!status) return "Processing";
+
+  // Handle common status values
+  const statusMap: Record<string, string> = {
+    "QUEUED": "Queued",
+    "IN_PROGRESS": "In Progress",
+    "PROCESSING": "Processing",
+    "GENERATING": "Generating",
+    "GENERATING_SPLAT": "Generating 3D",
+    "GENERATING_MESH": "Creating Mesh",
+    "FINALIZING": "Finalizing",
+    "COMPLETE": "Complete",
+    "COMPLETED": "Complete",
+  };
+
+  // Check for exact match first
+  const upperStatus = status.toUpperCase();
+  if (statusMap[upperStatus]) {
+    return statusMap[upperStatus];
+  }
+
+  // Otherwise, convert SNAKE_CASE to Title Case
+  return status
+    .toLowerCase()
+    .split("_")
+    .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(" ");
+}
+
 export function GenerationForm({
   onGenerationStart,
   onGenerationComplete,
@@ -111,6 +145,11 @@ export function GenerationForm({
       setStatus("Initializing...");
       setProgress(5);
 
+      // Track start time for fallback progress estimation
+      const startTime = Date.now();
+      const estimatedDuration = draftMode ? 30000 : 300000; // 30s for draft, 5min for full
+      let lastProgress = 5;
+
       let operation;
       while (true) {
         await new Promise((resolve) => setTimeout(resolve, 3000));
@@ -121,13 +160,25 @@ export function GenerationForm({
 
         operation = pollData.operation;
 
+        // Get progress from API or calculate fallback
         const apiProgress = operation.metadata?.progress?.percent_complete;
-        if (apiProgress !== undefined) {
+        if (apiProgress !== undefined && apiProgress > 0) {
+          lastProgress = apiProgress;
           setProgress(apiProgress);
+        } else {
+          // Fallback: estimate progress based on elapsed time (max 90% until done)
+          const elapsed = Date.now() - startTime;
+          const estimatedProgress = Math.min(90, 5 + (elapsed / estimatedDuration) * 85);
+          // Only increase progress, never decrease
+          if (estimatedProgress > lastProgress) {
+            lastProgress = estimatedProgress;
+            setProgress(Math.round(estimatedProgress));
+          }
         }
 
-        const progressStatus = operation.metadata?.progress?.status || "Processing";
-        setStatus(progressStatus);
+        // Format status for display
+        const rawStatus = operation.metadata?.progress?.status || "Processing";
+        setStatus(formatStatus(rawStatus));
 
         if (operation.done) break;
       }
